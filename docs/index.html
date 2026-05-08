@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SwarmAgents — Agent Orchestration for Claude Code</title>
+<style>
+  :root {
+    --gray-900: #111827; --gray-800: #1f2937; --gray-700: #374151; --gray-600: #4b5563;
+    --gray-400: #9ca3af; --gray-300: #d1d5db; --gray-200: #e5e7eb; --gray-100: #f3f4f6;
+    --blue-600: #2563eb; --blue-700: #1d4ed8; --blue-500: #3b82f6;
+    --purple-600: #7c3aed; --green-600: #059669; --red-500: #ef4444;
+    --orange-500: #f97316; --yellow-500: #eab308;
+    --cyan-500: #06b6d4; --white: #ffffff;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: var(--gray-900); color: var(--gray-200); line-height: 1.6; }
+  .hero { background: linear-gradient(135deg, #1e1b4b 0%, #111827 50%, #1e1b4b 100%); padding: 80px 20px; text-align: center; }
+  .hero h1 { font-size: 3.5rem; font-weight: 800; background: linear-gradient(135deg, var(--blue-500), var(--purple-600)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 16px; }
+  .hero p { font-size: 1.25rem; color: var(--gray-400); max-width: 700px; margin: 0 auto 32px; }
+  .hero .cta { display: inline-flex; gap: 12px; }
+  .hero .cta a, .hero .cta button { display: inline-block; padding: 14px 32px; border-radius: 8px; font-size: 1rem; font-weight: 600; text-decoration: none; cursor: pointer; transition: all .2s; }
+  .btn-primary { background: var(--blue-600); color: white; border: none; }
+  .btn-primary:hover { background: var(--blue-700); }
+  .btn-outline { background: transparent; color: var(--gray-200); border: 2px solid var(--gray-600); }
+  .btn-outline:hover { border-color: var(--gray-300); color: white; }
+
+  .container { max-width: 1100px; margin: 0 auto; padding: 0 20px; }
+  section { padding: 80px 0; }
+  section:nth-child(even) { background: var(--gray-800); }
+  section:nth-child(odd) { background: var(--gray-900); }
+  h2 { font-size: 2rem; font-weight: 700; margin-bottom: 16px; color: white; }
+  h3 { font-size: 1.15rem; font-weight: 600; margin: 12px 0 6px; }
+  .section-sub { color: var(--gray-400); font-size: 1.1rem; margin-bottom: 40px; }
+
+  .features { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px; }
+  .feature-card { background: var(--gray-800); border: 1px solid var(--gray-700); border-radius: 12px; padding: 28px; transition: border-color .2s; }
+  .feature-card:hover { border-color: var(--blue-500); }
+  .feature-icon { font-size: 2rem; margin-bottom: 12px; }
+
+  .flow { background: var(--gray-800); border: 1px solid var(--gray-700); border-radius: 12px; padding: 32px; overflow-x: auto; }
+  .flow code { font-family: 'JetBrains Mono', 'Fira Code', monospace; font-size: 0.9rem; line-height: 1.8; color: var(--gray-300); white-space: pre; }
+
+  .stacks { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px; }
+  .stack-card { background: var(--gray-800); border: 1px solid var(--gray-700); border-radius: 12px; padding: 24px; text-align: center; }
+  .stack-card h3 { color: var(--blue-500); }
+  .badge { display: inline-block; padding: 4px 12px; border-radius: 20px; font-size: 0.8rem; font-weight: 600; }
+  .badge-live { background: rgba(5,150,105,0.2); color: var(--green-600); }
+  .badge-soon { background: rgba(249,115,22,0.2); color: var(--orange-500); }
+
+  .agent-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; }
+  .agent-pill { background: var(--gray-800); border: 1px solid var(--gray-700); border-radius: 8px; padding: 10px 14px; text-align: center; font-size: 0.85rem; }
+  .agent-emoji { font-size: 1.5rem; display: block; margin-bottom: 4px; }
+
+  .install { background: linear-gradient(135deg, #1e1b4b, #111827); border-radius: 12px; padding: 40px; }
+  .install pre { background: #0f172a; padding: 20px 24px; border-radius: 8px; overflow-x: auto; margin: 16px 0; }
+  .install code { color: var(--green-600); font-family: 'JetBrains Mono', 'Fira Code', monospace; }
+
+  footer { background: var(--gray-800); text-align: center; padding: 40px 20px; color: var(--gray-400); font-size: 0.9rem; }
+  footer a { color: var(--blue-500); text-decoration: none; }
+
+  @media (max-width: 768px) {
+    .hero h1 { font-size: 2.2rem; }
+    .hero p { font-size: 1rem; }
+    .hero .cta { flex-direction: column; align-items: center; }
+  }
+</style>
+</head>
+<body>
+
+<section class="hero">
+  <h1>SwarmAgents</h1>
+  <p>Agent orchestration for Claude Code. 29 specialized agents working in parallel — plan, implement, test, review, and sync cross-project contracts. Zero infrastructure. Pure Claude Code.</p>
+  <div class="cta">
+    <a href="https://github.com/PoliedroSoftware/swarm-agents-example" class="btn-primary">View Demo</a>
+    <a href="https://github.com/PoliedroSoftware/swarm-agents-skills" class="btn-outline">GitHub</a>
+    <a href="https://github.com/PoliedroSoftware/swarm-agents-skills/wiki" class="btn-outline">Docs</a>
+  </div>
+</section>
+
+<section>
+  <div class="container">
+    <h2>How it works</h2>
+    <p class="section-sub">Every feature request goes through the same pipeline. Plan first, execute in parallel, gate on security.</p>
+    <div class="flow">
+<code>DEVELOPER: /swarm-plan "Add discount field to Product API"
+          │
+          ▼
+    🔵 workspace-planner
+    Reads context → classifies (additive) → builds plan DAG (6 stages) → persists
+
+DEVELOPER: /swarm-run
+          │
+          ▼
+    ⬛ workspace-orchestrator
+    ┌─ S1-impl ──── 🟢code-writer ∥ 🟡test-writer ∥ 🔷db-migrator
+    ├─ S2-contract ─ 🟠contract-guardian (diffs OpenAPI)
+    ├─ S3-impact ─── 🟠cross-impact-analyzer (→ frontend tasks)
+    ├─ S4-fe ─────── 🟢code-writer ∥ 🟡test-writer ∥ 🟣component-reviewer
+    ├─ S5-security ─ 🔴security-reviewer (OWASP, secrets, CVEs)
+    └─ S6-final ──── 🟣workspace-final-reviewer → ✓ READY TO PR</code>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="container">
+    <h2>29 specialized agents</h2>
+    <p class="section-sub">Every agent has a specific role. Color-coded. Dispatched in parallel within each stage.</p>
+    <div class="agent-grid">
+      <div class="agent-pill"><span class="agent-emoji">🔵</span>Planners<br><small>Opus · public</small></div>
+      <div class="agent-pill"><span class="agent-emoji">⬛</span>Orchestrators<br><small>Sonnet · internal</small></div>
+      <div class="agent-pill"><span class="agent-emoji">🟢</span>Code Writers<br><small>Sonnet · internal</small></div>
+      <div class="agent-pill"><span class="agent-emoji">🟡</span>Test Writers<br><small>Sonnet · public</small></div>
+      <div class="agent-pill"><span class="agent-emoji">🟣</span>Reviewers<br><small>Opus · various</small></div>
+      <div class="agent-pill"><span class="agent-emoji">🔴</span>Security<br><small>Opus · public</small></div>
+      <div class="agent-pill"><span class="agent-emoji">🟠</span>Analysts<br><small>Sonnet · various</small></div>
+      <div class="agent-pill"><span class="agent-emoji">⚪</span>QA / Perf<br><small>Sonnet · public</small></div>
+      <div class="agent-pill"><span class="agent-emoji">🔷</span>Infrastructure<br><small>Sonnet · various</small></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="container">
+    <h2>Why SwarmAgents</h2>
+    <div class="features">
+      <div class="feature-card">
+        <div class="feature-icon">⚡</div>
+        <h3>Zero Infrastructure</h3>
+        <p style="color:var(--gray-400)">Runs inside Claude Code. No servers, no APIs, no databases. Just agents and skills.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">📋</div>
+        <h3>Plan-First</h3>
+        <p style="color:var(--gray-400)">Every change starts with a typed plan. Nothing executes without a plan. Full audit trail.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">∥</div>
+        <h3>Parallel Execution</h3>
+        <p style="color:var(--gray-400)">Agents in a stage run concurrently. 3 agents = 1 message. Linear time for parallel work.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🔗</div>
+        <h3>Cross-Project Sync</h3>
+        <p style="color:var(--gray-400)">OpenAPI contracts keep backend and frontend in lockstep. Breaking changes pause-and-ask.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🛡️</div>
+        <h3>Independent Security</h3>
+        <p style="color:var(--gray-400)">Security reviewer blocks independently. OWASP Top 10, secrets, vulnerable dependencies.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">📦</div>
+        <h3>Technology Skills</h3>
+        <p style="color:var(--gray-400)">Pre-built knowledge packs for .NET, Angular, and more. Agents know your stack.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="container">
+    <h2>Supported stacks</h2>
+    <div class="stacks">
+      <div class="stack-card">
+        <h3>.NET 8 + Angular 19</h3>
+        <p style="color:var(--gray-400);margin:8px 0">23 agents · Clean Architecture · Tailwind CSS</p>
+        <span class="badge badge-live">Production</span>
+      </div>
+      <div class="stack-card">
+        <h3>.NET 8 + React/Next.js</h3>
+        <p style="color:var(--gray-400);margin:8px 0">Coming with React skill pack</p>
+        <span class="badge badge-soon">Q3 2026</span>
+      </div>
+      <div class="stack-card">
+        <h3>Spring Boot + Angular</h3>
+        <p style="color:var(--gray-400);margin:8px 0">Coming with Java skill pack</p>
+        <span class="badge badge-soon">Q3 2026</span>
+      </div>
+      <div class="stack-card">
+        <h3>Spring Boot + React</h3>
+        <p style="color:var(--gray-400);margin:8px 0">Coming with both skill packs</p>
+        <span class="badge badge-soon">Q4 2026</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="container">
+    <h2>Install</h2>
+    <div class="install">
+      <pre><code># Initialize SwarmAgents in your project
+npx @poliedrosoftware/swarm-agents init
+
+# Start your first feature
+/swarm-plan "Add user authentication to my API"
+/swarm-run</code></pre>
+      <p style="color:var(--gray-400)">Requires <a href="https://claude.ai" style="color:var(--blue-500)">Claude Code</a> and an Anthropic API key.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="container">
+    <h2>Enterprise</h2>
+    <p class="section-sub">SwarmAgents reduces development cycle time by 40-60% through automated planning, implementation, testing, review, and cross-project synchronization.</p>
+    <div style="display:flex;gap:20px;flex-wrap:wrap;margin-top:24px">
+      <div class="feature-card" style="flex:1;min-width:240px">
+        <div class="feature-icon">🎯</div>
+        <h3>White-glove onboarding</h3>
+        <p style="color:var(--gray-400)">We set up SwarmAgents for your specific stack, conventions, and compliance rules.</p>
+      </div>
+      <div class="feature-card" style="flex:1;min-width:240px">
+        <div class="feature-icon">🔧</div>
+        <h3>Custom skill packs</h3>
+        <p style="color:var(--gray-400)">Proprietary frameworks, internal libraries, and team conventions as reusable skills.</p>
+      </div>
+      <div class="feature-card" style="flex:1;min-width:240px">
+        <div class="feature-icon">🔄</div>
+        <h3>CI/CD integration</h3>
+        <p style="color:var(--gray-400)">GitHub Actions workflows trigger swarm plans on PR events. Automated quality gates.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p><a href="https://github.com/PoliedroSoftware">PoliedroSoftware</a> · <a href="https://github.com/PoliedroSoftware/swarm-agents-skills">GitHub</a> · <a href="https://github.com/PoliedroSoftware/swarm-agents-skills/wiki">Documentation</a> · <a href="https://github.com/PoliedroSoftware/swarm-agents-example">Demo workspace</a></p>
+  <p style="margin-top:8px">MIT License · Built for Claude Code</p>
+</footer>
+
+</body>
+</html>
