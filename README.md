@@ -9,9 +9,6 @@ Skills are loaded by agents at runtime via the `skill` tool or referenced direct
 ```bash
 # Clone into any SwarmAgents workspace
 git clone https://github.com/PoliedroSoftware/swarm-agents-skills.git skills
-
-# Or add as submodule
-git submodule add https://github.com/PoliedroSoftware/swarm-agents-skills.git skills
 ```
 
 ## Available skill packs
