@@ -1,0 +1,46 @@
+{
+  "name": "@poliedrosoftware/swarm-agents-skills",
+  "version": "1.0.0",
+  "description": "Enterprise-grade agent orchestration for Claude Code — 29 specialized agents, technology skill packs, and cross-project contract synchronization.",
+  "keywords": [
+    "claude-code",
+    "agent",
+    "orchestration",
+    "swarm",
+    "agents",
+    "ai",
+    "dotnet",
+    "angular",
+    "clean-architecture",
+    "cqrs",
+    "openapi",
+    "contract-testing",
+    "developer-tools",
+    "automation"
+  ],
+  "license": "MIT",
+  "author": "PoliedroSoftware",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/PoliedroSoftware/swarm-agents-skills.git"
+  },
+  "homepage": "https://poliedrosoftware.github.io/swarm-agents-skills/",
+  "bugs": {
+    "url": "https://github.com/PoliedroSoftware/swarm-agents-skills/issues"
+  },
+  "bin": {
+    "swarm": "./cli.js"
+  },
+  "files": [
+    "cli.js",
+    "templates/",
+    "skills/",
+    "docs/"
+  ],
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "postinstall": "node -e \"console.log('\\n\u001b[36mSwarmAgents Skills v1.0.0 installed.\u001b[0m\\nRun \u001b[33mnpx @poliedrosoftware/swarm-agents-skills init\u001b[0m to initialize a workspace.\\nDocs: \u001b[34mhttps://poliedrosoftware.github.io/swarm-agents-skills/\u001b[0m\\n')\""
+  }
+}
